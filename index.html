@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GSAP Navbar</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,100..900;1,100..900&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: "Archivo", sans-serif;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Archivo", sans-serif;
+            scroll-behavior: auto; /* let GSAP manage anchor scrolling */
+        }
+
+        /* Initial state - hide all elements except text */
+        .navbar,
+        .interactive-area,
+        .ds-are,
+        .ds-are-content,
+        .follower,
+        .video-modal {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        /* Text animation styles for SplitType */
+        .hero__title {
+            font-size: clamp(3rem, 10vw, 15rem);
+            margin-top: 0;
+            font-weight: 900;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .hero__text {
+            max-width: 55rem;
+            width: 100%;
+            margin: 0 50px;
+            line-height: 1.2;
+            font-weight: 500;
+            font-size: clamp(1rem, 4vw, 2.7rem);
+            text-align: left;
+            word-break: break-word;
+            overflow: hidden;
+        }
+
+        /* SplitType character styling */
+        [animate] .char {
+            display: inline-block;
+        }
+
+        [animate] .line {
+            overflow: hidden;
+        }
+        .cursor-dot {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: black;
+            pointer-events: none;
+            mix-blend-mode: screen;
+            transform: translate(-50%, -50%);
+            z-index: 9999;
+        }
+
+        /* Follower cursor styles */
+        @media (hover: hover) {
+            .follower {
+                position: fixed;
+                top: 0;
+                left: 0;
+                opacity: 0;
+                width: 80px;
+                height: 80px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                pointer-events: none;
+                background-color: transparent;
+                transition: 
+                    width .23s, height .23s, 
+                    background .23s;
+                overflow: visible;
+                z-index: 9998;
+            }
+            .follower__bintik {
+                width: 80px;
+                height: 80px;
+                background: url('banner.png') center/cover no-repeat;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                transition: opacity .18s;
+                opacity: 1;
+            }
+            .follower__content {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                position: absolute;
+                pointer-events: none;
+                width: 500px;
+                height: 300px;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                opacity: 0;
+                transition: opacity .16s;
+                border-radius: 10px;
+                overflow: hidden;
+            }
+            /* Player style */
+            .media-player-mock {
+                width: 200px;
+                height: 100px;
+                background: url('banner.png') center/cover no-repeat;
+                overflow: hidden;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                position: relative;
+            }
+            .media-player__play {
+                width: 50px;
+                height: 50px;
+                background: transparent;
+                font-size: 1.4rem;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                outline: none;
+            }
+            .media-player__bar {
+                flex: 1 1 auto;
+                height: 10px;
+                background: linear-gradient(90deg,#ff5555 60%,#aaa 60%);
+                position: relative;
+            }
+            .media-player__time {
+                font-size: .96rem;
+                color: #fff;
+                font-family: monospace;
+            }
+        }
+        @media (hover: hover) {
+            body:not(:hover) .follower {
+                width: 0;
+                height: 0;
+            }
+        }
+        @media (prefers-reduced-motion) {
+            .follower {
+                display: none;
+            }
+        }
+
+        /* Full width interactive area */
+        .interactive-area {
+            width: 100%;
+            min-height: 50vh;
+            /* background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            cursor: pointer;
+            top: 250px;
+            left: 0;
+        }
+        .interactive-area__content {
+            text-align: center;
+            color: white;
+            z-index: 1;
+        }
+        .interactive-area__title {
+            font-size: clamp(2rem, 8vw, 6rem);
+            font-weight: 900;
+            margin-bottom: 2rem;
+            letter-spacing: 2px;
+        }
+        .interactive-area__subtitle {
+            font-size: clamp(1rem, 3vw, 2rem);
+            font-weight: 300;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* Full-screen video modal */
+        .video-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #000;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transform: scale(0.1);
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .video-modal.active {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1);
+        }
+
+        .video-modal__content {
+            position: relative;
+            width: 80%;
+            height: 80%;
+            max-width: 1200px;
+            max-height: 800px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .video-modal__video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+        .video-modal__close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            /* background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3); */
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 40px;
+            background-color: transparent;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            margin-top: -100px;
+            margin-right: -100px;
+            /* backdrop-filter: blur(10px); */
+        }
+
+        .video-modal__close:hover {
+            /* background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.5); */
+            transform: scale(1.1);
+        }
+
+        .video-modal__close:active {
+            transform: scale(0.95);
+        }
+
+        .navbar {
+            position: sticky;
+            top: 0;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 2rem 4rem;
+            border-bottom: 1px solid rgba(224, 225, 221, 0.1);
+            background: #fff;
+            z-index: 100;
+        }
+
+        .navbar__logo {
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: 0.1rem;
+        }
+
+        .navbar__menu {
+            list-style: none;
+            display: flex;
+            gap: 0.4rem;
+            margin: 0;
+            padding: 0;
+            align-items: center;
+        }
+
+        .navbar__link {
+            color: inherit;
+            text-decoration: none;
+            font-size: 1.5rem;
+            position: relative;
+            font-weight: 600;
+        }
+        .navbar__link::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -0.35rem;
+            width: 100%;
+            height: 2px;
+            background: rgba(0, 0, 0, 0.89);
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: transform 0.25s ease;
+        }
+
+        .navbar__link:hover::after {
+            transform: scaleX(1);
+            transform-origin: left;
+        }
+
+        .hero {
+            min-height: 100vh;
+            display: grid;
+            grid: 2cap;
+            place-items: center;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .ds-are {
+            display: flex;
+            width: 100%; 
+            text-align: left;
+        }
+        .ds-are-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 95%;
+            /* background-color: #aaa; */
+        }
+        .ds-are-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .ds-are-content a {
+            font-size: 1.2rem;
+            font-weight: 500;
+            align-self: flex-start;
+        }
+        .ds-are-content span {
+            font-size: 1.2rem;
+            font-weight: 500;
+            align-self: flex-end;
+        }
+        
+        .shape-cilinder {
+            width: 20px;
+            height: 20px;
+            background: black;
+            border-radius: 25px;
+            transition: transform 0.3s ease;
+            margin-top: 5px;
+        }
+        .bender {
+            margin-left: 240px;
+        }
+
+        .section {
+            min-height: 80vh;
+            padding: 6rem 12vw;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 1.5rem;
+        }
+
+        .section:nth-of-type(even) {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .section__title {
+            font-size: clamp(2rem, 7vw, 4rem);
+            margin: 0;
+        }
+
+        .section__text {
+            max-width: 40rem;
+            color: rgba(224, 225, 221, 0.7);
+            line-height: 1.8;
+            margin: 0;
+        }
+        .btn-link  {
+            color: inherit;
+            text-decoration: none;
+            font-size: 1.5rem;
+            position: relative;
+        }
+        .btn-link::before,
+        .btn-link::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: rgba(0, 0, 0, 0.89);
+            pointer-events: none;
+        }
+
+        .btn-link::before {
+            transform: scaleX(0);
+            transform-origin: right;
+            bottom: -0.45rem; 
+            transition: transform 1s ease;
+        }
+
+        .btn-link:hover::before {
+            transform: scaleX(1);
+            transform-origin: left;
+        }
+
+        .btn-link::after {
+            transform: scaleX(1);
+            transform-origin: left;
+            bottom: -0.45rem;
+            transition: transform 0.35s ease;
+        }
+
+        .btn-link:hover::after {
+            transform: scaleX(0);
+            transform-origin: right;
+        }
+        .follower__text {
+            position: absolute; 
+            bottom: -70px; 
+            left: 50px; 
+            right: 0; 
+            text-align: left;
+            font-size: 1.2rem;
+            font-weight: 500;
+            gap: 1px;
+            font-family: 'Inter', sans-serif;
+        }
+        /* ==================== Responsive Styles ==================== */
+
+        @media (max-width: 1040px) {
+            .navbar {
+                padding: 1.2rem 2vw;
+            }
+            .bender {
+                margin-left: 120px;
+            }
+            .section {
+                padding: 4rem 4vw;
+            }
+            .hero__text {
+                margin: 0 10px;
+            }
+        }
+
+        @media (max-width: 800px) {
+            .navbar {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 1.2rem 2vw;
+            }
+            .navbar__logo {
+                margin-bottom: 1rem;
+                font-size: 1.4rem;
+            }
+            .navbar__menu {
+                flex-wrap: wrap;
+                gap: 0.2rem;
+            }
+            .bender {
+                margin-left: 30px;
+            }
+            .section {
+                padding: 3rem 2vw;
+            }
+            .hero__title {
+                font-size: clamp(2.2rem, 10vw, 7rem);
+            }
+            .hero__text {
+                font-size: clamp(0.9rem, 5vw, 1.2rem);
+                margin: 0;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 1rem 1vw;
+            }
+            .navbar__logo {
+                text-align: center;
+                margin-bottom: 0.5rem;
+                font-size: 1.1rem;
+            }
+            .navbar__menu {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .navbar__link,
+            .btn-link {
+                font-size: 1.1rem;
+            }
+            .bender {
+                margin-left: 0;
+                margin-top: 0.6rem;
+                align-self: flex-end;
+            }
+            .shape-cilinder {
+                width: 18px;
+                height: 18px;
+            }
+            .section {
+                padding: 1.5rem 0.7rem;
+            }
+            .hero {
+                padding: 1rem 0.2rem;
+            }
+            .hero__title {
+                font-size: clamp(1.3rem, 11vw, 3.2rem);
+                line-height: 1.1;
+            }
+            .hero__text {
+                font-size: clamp(0.9rem, 5vw, 1.2rem);
+                margin: 0 2vw;
+            }
+        }
+
+        @media (max-width: 375px) {
+            .navbar__logo {
+                font-size: 0.9rem;
+            }
+            .navbar__link,
+            .btn-link {
+                font-size: 0.9rem;
+            }
+            .hero__text {
+                font-size: 0.85rem;
+            }
+        }
+
+
+
+
+        /* content 2 */
+        .content-2 {
+            display: flex;
+            flex-direction: row;
+            gap: 1.5rem;
+            justify-content: flex-end;
+            align-items: center;
+            width: 100%;
+            margin: 0 auto;
+            padding: 0 10rem;
+        }
+        .content-2-icon {
+            display: flex;
+            justify-content: flex-start;
+            align-items: flex-start; /* Sudah align atas */
+            width: 20%;
+            flex-direction: column; /* Pastikan icon di-stack ke atas */
+        }
+        .content-2-icon svg {
+            width: 100%;
+            height: 100%;
+        }
+        .content-2-icon-svg {
+            width: 5rem;
+            height: 5rem;
+            font-size: 30rem;
+            font-weight: 200;
+            float: none;
+            text-align: left;
+            /* border: 1px solid red; */
+            display: inline-block;
+            stroke-width: 3;
+            text-align: left;
+            padding: 0rem;
+            margin-top: 0; /* Pastikan tidak ada margin top */
+            align-self: flex-start; /* Dorong icon ke atas container-nya */
+        }
+        .content-2-icon-svg svg {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            margin-top: -30rem;
+        }
+        .content-2-text {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            width: 100%;
+        }
+        .content-2-text-title {
+            font-size: 4rem;
+            font-weight: 500;
+            font-family: 'Inter', sans-serif;
+            text-align: left;
+        }
+        .content-2-text-content {
+            font-size: 1.2rem;
+            font-weight: 500;
+            font-family: 'Inter', sans-serif;
+            text-align: left;
+            display: flex;
+            /* flex-direction: column;
+            gap: 1rem; */
+        }
+        .content-2-text-content p {
+            font-size: 1.2rem;
+            padding: 0 5rem;
+            font-weight: 500;
+            font-family: 'Inter', sans-serif;
+            text-align: left;
+        }
+        .content-2-text-content div.ds1 {
+            font-size: 1.2rem;
+            padding: 0rem;
+            width: 40%;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            text-align: left;
+        } 
+        .content-2-text-content div.ds1 p {
+            padding: 0rem;
+            width: 100%;
+            font-size: 1.5rem;
+            font-weight: 500;
+            font-family: 'Inter', sans-serif;
+            text-align: left;
+        }
+        .content-2-text-content div.ds2 {
+            font-size: 1.2rem;
+            padding: 0 5rem;
+            font-weight: 500;
+            font-family: 'Inter', sans-serif;
+            text-align: left;
+            width: 100%;
+        }
+        .content-2-text-content div.ds2 p {
+            padding: 0rem;
+            width: 100%;
+            font-size: 1.3rem;
+            font-weight: 500;
+            font-family: 'Inter', sans-serif;
+            text-align: left;
+        }
+        .content-2-text-content div.ds2 p span.ds2-p1 {
+            font-size: 1.3rem;
+            font-weight: 500;
+            font-family: 'Inter', sans-serif;
+            line-height: 1.2;
+            text-align: left;
+        }
+        .content-2-text-content div.ds2 p span.ds2-p2 {
+            font-size: 1.3rem;
+            font-weight: 500;
+            color: #000000af;
+            text-align: left;
+            line-height: 1.2;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="cursor-dot" aria-hidden="true"></div>
+    <nav class="navbar">
+        <div class="navbar__logo">MEMO</div>
+        <ul class="navbar__menu">
+            <li><a class="navbar__link" href="#home">Home</a>,</li>
+            <li><a class="navbar__link" href="#about">About</a>,</li>
+            <li><a class="navbar__link" href="#services">Services</a>,</li>
+            <li class="bender"><a class="" href="#contact">
+                <div class="shape-cilinder">
+                </div>
+            </a></li>
+        </ul>
+    </nav>
+
+    <section id="home" class="hero">
+        <div>
+            <h1 class="hero__title" animate>MEMORIZING</h1>
+        </div>
+        <section class="interactive-area" data-follower-text="Interactive Area">
+<!-- real area -->
+        </section>
+        <div class="ds-are">
+            <p class="hero__text" animate>
+                Moments that will never return, but always remain meaningful.
+            </p>
+        </div>
+        <div class="ds-are-content">
+            <a href="#" class="btn-link" animate>Show Memory in live video!</a>
+            <span animate>( Scroll Down )</span>
+        </div>
+
+
+
+    </section>
+        <!-- content 2 -->
+    <div class="content-2">
+        <div class="content-2-icon">
+             <p class="content-2-icon-svg">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="vertical-align: middle;">
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                    <polyline points="12 5 19 12 12 19"/>
+                </svg>
+             </p>
+        </div>
+        <div class="content-2-text">
+            <h1 class="content-2-text-title">
+                Defining how brands move, scale, and express themselves across modern media
+            </h1>
+            <div class="content-2-text-content">
+                <div class="ds1">
+                    <p>( Melancholic / Aesthetic. )</p>
+                </div>
+                <div class="ds2">
+                    <p>
+                        <span class="ds2-p1">Aesthetic / Reflective </span>
+                        <br>
+                        <br>
+                        <span class="ds2-p2">
+                            Sometimes life moves too fast, and we forget to pause and remember.
+                            Memory on My Live is my way of holding on to time — preserving laughter, encounters, and little stories that I might forget someday.
+                            This isn't about perfection, but about honesty in every journey.
+                            This is a slice of my reality — simple, but real.
+                        </span>
+                    </p>
+                    <p>
+                        <span class="ds2-p1">Melancholic / Poetic </span>
+                        <br>
+                        <br>
+                        <span class="ds2-p2">
+                            I write memories, not with ink, but with time.  
+                            Every second is brought back to life through Memory on My Live, a place where the past breathes in color and light.
+                            Not to repeat, but to remember—that every little thing once meant a lot.
+                            And this is where everything stays, eternal between memories and hopes.
+                        </span>
+                    </p>
+                </div>
+            </div>
+        </div>
+     </div>
+    <!-- Full width interactive area with follower -->
+
+
+    <!-- Follower cursor element -->
+    <div class="follower">
+        <div class="follower__bintik"></div>
+        <span class="follower__content">
+            <!-- Media player will be injected here -->
+        </span>
+        <div class="follower__text">
+            <p>See the memory in live video! <br> <span>( Click to play )</span></p>
+        </div>
+    </div>
+
+    <!-- Full-screen video modal -->
+    <div class="video-modal" id="videoModal">
+        <div class="video-modal__content">
+            <video class="video-modal__video" controls>
+                <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+            <button class="video-modal__close" id="closeVideoModal">×</button>
+        </div>
+    </div>
+
+    <!-- Sections omitted for brevity -->
+
+    <script src="https://unpkg.com/split-type"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollToPlugin.min.js"></script>
+    <script>
+        const maxRot = 30;
+        const maxX = 30;
+        const maxY = 30;
+        const maxZ = 0;
+        // Use .hero__title to target this h1 specifically
+        const setRotX = gsap.quickSetter(".hero__title", "rotationX", "deg");
+        const setRotY = gsap.quickSetter(".hero__title", "rotationY", "deg");
+        const setRotZ = gsap.quickSetter(".hero__title", "rotationZ", "deg");
+
+        gsap.set(".hero__title", {transformOrigin: "center center"});
+
+        let getPercentX, getPercentY, getPercentZ;
+        function resize() {
+          getPercentX = gsap.utils.mapRange(0, innerWidth, -1, 1);
+          getPercentY = gsap.utils.mapRange(0, innerHeight, -1, 1);
+          getPercentZ = function(x, y) {
+            // Just an example: use diagonally from top-left (-1) to bottom-right (+1)
+            // You can use a more creative mapping if desired
+            return (getPercentX(x) + getPercentY(y)) / 2;
+          }
+        }
+
+        window.addEventListener("mousemove", e => {
+          const percentX = getPercentX(e.pageX);
+          const percentY = getPercentY(e.pageY);
+          const percentZ = getPercentZ(e.pageX, e.pageY);
+          setRotX(percentY * maxX);
+          setRotY(percentX * maxY);
+          setRotZ(percentZ * maxZ);
+        });
+
+        window.addEventListener("resize", resize);
+        resize();
+    </script>
+    <script>
+        gsap.registerPlugin(ScrollToPlugin);
+
+        // SplitType text animation
+        let typeSplit = new SplitType('[animate]', {
+            types: 'lines, words, chars',
+            tagName: 'span'
+        });
+
+        // Text animation sequence using SplitType
+        const textAnimation = gsap.timeline();
+
+        // Animate title characters first
+        textAnimation.from('[animate] .char', {
+            y: '100%',
+            opacity: 0,
+            duration: 0.8,
+            ease: 'power2.out',
+            stagger: 0.03,
+        });
+
+        // After text animation completes, show all other elements
+        textAnimation.call(() => {
+            // Show navbar
+            gsap.to(".navbar", {
+                duration: 0.6,
+                opacity: 1,
+                visibility: "visible",
+                y: 0,
+                ease: "power2.out"
+            });
+
+            // Show interactive area
+            gsap.to(".interactive-area", {
+                duration: 0.4,
+                opacity: 1,
+                visibility: "visible",
+                ease: "power2.out",
+                delay: 0.2
+            });
+
+            // Show ds-are content
+            gsap.to(".ds-are", {
+                duration: 0.4,
+                opacity: 1,
+                visibility: "visible",
+                ease: "power2.out",
+                delay: 0.4
+            });
+
+            // Show ds-are-content
+            gsap.to(".ds-are-content", {
+                duration: 0.6,
+                opacity: 1,
+                visibility: "visible",
+                ease: "power2.out",
+                delay: 0.6
+            });
+
+            // Show follower (but keep it hidden until hover)
+            gsap.to(".follower", {
+                duration: 0.3,
+                opacity: 0,
+                visibility: "visible",
+                ease: "power2.out",
+                delay: 0.8
+            });
+
+            // Navbar menu items animation
+            gsap.from(".navbar__menu li", {
+                duration: 0.6,
+                opacity: 0,
+                y: -20,
+                ease: "power2.out",
+                stagger: 0.1,
+                delay: 0.2
+            });
+        });
+
+        // Custom cursor
+        const cursorDot = document.querySelector(".cursor-dot");
+        gsap.set(cursorDot, {
+            xPercent: -50,
+            yPercent: -50,
+            scale: 0.6,
+            opacity: 0
+        });
+
+        gsap.to(cursorDot, {
+            scale: 1,
+            opacity: 1,
+            duration: 0.35,
+            ease: "power2.out",
+            delay: 0.15
+        });
+
+        // Follower cursor functionality
+        const follower = document.querySelector('.follower');
+        const bintik = follower.querySelector('.follower__bintik');
+        const playerContent = follower.querySelector('.follower__content');
+        const interactiveArea = document.querySelector('.interactive-area');
+
+        // Initialize follower
+        gsap.set('.follower', {xPercent: -50, yPercent: -50, opacity: 0});
+
+        // Track mouse for both cursors
+        window.addEventListener("mousemove", (event) => {
+            // Original cursor dot
+            gsap.to(cursorDot, {
+                x: event.clientX,
+                y: event.clientY,
+                duration: 0.50,
+                ease: "power3.out"
+            });
+
+            // Check if mouse is over interactive area
+            const rect = interactiveArea.getBoundingClientRect();
+            const isOverArea = event.clientX >= rect.left && 
+                              event.clientX <= rect.right && 
+                              event.clientY >= rect.top && 
+                              event.clientY <= rect.bottom;
+
+            if (isOverArea && isMouseOverArea) {
+                // Show follower cursor when over interactive area
+                gsap.to('.follower', {
+                    duration: 1.26,
+                    overwrite: "auto",
+                    x: event.clientX,
+                    y: event.clientY,
+                    opacity: 1,
+                    ease: 'power3.out',
+                });
+            } else if (!isOverArea) {
+                // Hide follower cursor when outside interactive area
+                gsap.to('.follower', {
+                    duration: 0.2,
+                    opacity: 0,
+                    ease: 'power2.out',
+                });
+            }
+        });
+
+        // Show bintik hitam as default
+        function setDefaultBintik() {
+            gsap.to(follower, { 
+                width: 120, height: 80, backgroundColor: "transparent", duration: 0.18, overwrite: "auto"
+            });
+            gsap.to(bintik, {opacity: 1, duration: 0.15});
+            gsap.to(playerContent, {opacity: 0, duration: 0.13});
+            playerContent.innerHTML = "";
+        }
+
+        // Show media player when in interactive area
+        function showPlayer() {
+            gsap.to(follower, { 
+                width: 600, height: 300, backgroundColor: "transparent", duration: 0.21, overwrite: "auto"
+            });
+            gsap.to(bintik, {opacity: 0, duration: 1.09});
+            // inject player HTML
+            playerContent.innerHTML = `
+                <div class="media-player-mock" style="width: 600px; height: 300px;">
+                    
+                </div>
+            `;
+            gsap.to(playerContent, {opacity: 1, duration: 0.22, delay: 0.10});
+        }
+
+        // State control for follower
+        let inInteractiveArea = false;
+        let isMouseOverArea = false;
+
+        interactiveArea.addEventListener('mouseenter', () => {
+            inInteractiveArea = true;
+            isMouseOverArea = true;
+            showPlayer();
+        });
+        interactiveArea.addEventListener('mouseleave', () => {
+            inInteractiveArea = false;
+            isMouseOverArea = false;
+            setDefaultBintik();
+        });
+
+        // Initialize follower state
+        setDefaultBintik();
+
+        // Video modal functionality
+        const videoModal = document.getElementById('videoModal');
+        const closeVideoModal = document.getElementById('closeVideoModal');
+        const videoElement = videoModal.querySelector('.video-modal__video');
+
+        // Function to open video modal with smooth animation
+        function openVideoModal() {
+            console.log('Opening video modal...');
+            // Get current follower position for animation origin
+            const followerRect = follower.getBoundingClientRect();
+            const centerX = followerRect.left + followerRect.width / 2;
+            const centerY = followerRect.top + followerRect.height / 2;
+            
+            console.log('Follower position:', centerX, centerY);
+            
+            // Set transform origin to follower position
+            videoModal.style.transformOrigin = `${centerX}px ${centerY}px`;
+            
+            // Show modal with animation
+            videoModal.classList.add('active');
+            console.log('Modal class added:', videoModal.classList.contains('active'));
+            
+            // Play video after animation
+            setTimeout(() => {
+                videoElement.play();
+                console.log('Video started playing');
+            }, 400);
+        }
+
+        // Function to close video modal
+        function closeVideoModalFunc() {
+            videoElement.pause();
+            videoModal.classList.remove('active');
+        }
+
+        // Click functionality for interactive area
+        interactiveArea.addEventListener('click', (e) => {
+            console.log('Interactive area clicked!');
+            openVideoModal();
+            e.preventDefault();
+            e.stopPropagation();
+        });
+
+        // Close modal when clicking close button
+        closeVideoModal.addEventListener('click', (e) => {
+            closeVideoModalFunc();
+            e.preventDefault();
+            e.stopPropagation();
+        });
+
+        // Close modal when clicking outside video
+        videoModal.addEventListener('click', (e) => {
+            if (e.target === videoModal) {
+                closeVideoModalFunc();
+            }
+        });
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && videoModal.classList.contains('active')) {
+                closeVideoModalFunc();
+            }
+        });
+
+    
+        // Smooth scroll for in-page navigation using GSAP ScrollToPlugin
+        document.querySelectorAll(".navbar__link[href^='#']").forEach((anchor) => {
+            anchor.addEventListener("click", (event) => {
+                event.preventDefault();
+                const target = document.querySelector(anchor.getAttribute("href"));
+                if (!target) {
+                    return;
+                }
+                gsap.to(window, {
+                    duration: 0.9,
+                    scrollTo: {
+                        y: target,
+                        offsetY: document.querySelector(".navbar").offsetHeight + 16
+                    },
+                    ease: "power2.out"
+                });
+            });
+        });
+    </script>
+</body>
+</html>

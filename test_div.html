@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Follower Player Demo</title>
+    <style>
+        .followerchangetest {
+            width: 600px;
+            height: 300px;
+            background-color: rebeccapurple;
+            margin: 50px auto;
+            border: 3px solid #222;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 18px;
+            box-shadow: 0 4px 16px 0 #0002;
+            position: relative;
+        }
+        .followerchangetest__label {
+            color: #fff;
+            font-size: 2rem;
+            font-weight: 700;
+            text-align: center;
+            letter-spacing: 1px;
+            pointer-events: none;
+            user-select: none;
+        }
+        @media (hover: hover) {
+            .follower {
+                position: fixed;
+                top: 0;
+                left: 0;
+                opacity: 0;
+                width: 28px;
+                height: 28px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                pointer-events: none;
+                border-radius: 50%;
+                background-color: #111;
+                transition: 
+                    width .23s, height .23s, 
+                    background .23s;
+                overflow: visible;
+                z-index: 999;
+            }
+            .follower__bintik {
+                width: 28px;
+                height: 28px;
+                background: #111;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                transition: opacity .18s;
+                opacity: 1;
+            }
+            .follower__content {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                position: absolute;
+                pointer-events: none;
+                width: 160px;
+                height: 70px;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                opacity: 0;
+                transition: opacity .16s;
+            }
+            /* Player style */
+            .media-player-mock {
+                width: 160px;
+                height: 70px;
+                background: #222;
+                border-radius: 20px;
+                box-shadow: 0 0 16px 2px #0004;
+                overflow: hidden;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                position: relative;
+                border: 3px solid #555;
+            }
+            .media-player__play {
+                width: 34px;
+                height: 34px;
+                background: #fff;
+                border: none;
+                border-radius: 50%;
+                font-size: 1.4rem;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                margin-right: 14px;
+                outline: none;
+                box-shadow: 0 2px 5px #0003;
+            }
+            .media-player__bar {
+                flex: 1 1 auto;
+                height: 7px;
+                background: linear-gradient(90deg,#ff5555 60%,#aaa 60%);
+                border-radius: 6px;
+                margin-right: 8px;
+                margin-left: 12px;
+                position: relative;
+            }
+            .media-player__time {
+                font-size: .96rem;
+                color: #fff;
+                font-family: monospace;
+            }
+        }
+        @media (hover: hover) {
+            body:not(:hover) .follower {
+                width: 0;
+                height: 0;
+            }
+        }
+        @media (prefers-reduced-motion) {
+            .follower {
+                display: none;
+            }
+        }
+        @media (max-width: 700px) {
+            .followerchangetest {
+                width: 90vw;
+                height: 180px;
+                font-size: 1.1rem;
+            }
+            .follower .follower__content {
+                width: 110px;
+                height: 46px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div
+        class="followerchangetest"
+        data-follower-text="Area Pangajang"
+        tabindex="0"
+    >
+        <span class="followerchangetest__label">Area Pangajang</span>
+    </div>
+
+    <div class="follower">
+        <div class="follower__bintik"></div>
+        <span class="follower__content">
+            <!-- Media player will be injected here -->
+        </span>
+    </div>  
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script>
+    // Elements
+    const follower = document.querySelector('.follower');
+    const bintik = follower.querySelector('.follower__bintik');
+    const playerContent = follower.querySelector('.follower__content');
+    const area = document.querySelector('.followerchangetest');
+
+    // make follower follow
+    gsap.set('.follower', {xPercent: -50, yPercent: -50, opacity: 1});
+
+    // Track mouse for follower
+    window.addEventListener("mousemove", (e) => {
+      gsap.to('.follower', {
+        duration: 0.26,
+        overwrite: "auto",
+        x: e.clientX,
+        y: e.clientY,
+        ease: 'power3.out',
+      });
+    });
+
+    // Show bintik hitam as default
+    function setDefaultBintik() {
+      gsap.to(follower, { 
+        width: 28, height: 28, backgroundColor: "#111", duration: 0.18, overwrite: "auto",
+        borderRadius: "50%"
+      });
+      gsap.to(bintik, {opacity: 1, duration: 0.15});
+      gsap.to(playerContent, {opacity: 0, duration: 0.13});
+      playerContent.innerHTML = "";
+    }
+    // Show media player when in area
+    function showPlayer() {
+      gsap.to(follower, { 
+        width: 180, height: 90, backgroundColor: "#222", duration: 0.21, overwrite: "auto",
+        borderRadius: "20px"
+      });
+      gsap.to(bintik, {opacity: 0, duration: 0.09});
+      // inject player HTML
+      playerContent.innerHTML = `
+        <div class="media-player-mock">
+            <button class="media-player__play" aria-label="Play">
+                <svg width="22" height="22" viewBox="0 0 22 22">
+                    <polygon points="3,3 19,11 3,19" fill="#FF5555"/>
+                </svg>
+            </button>
+            <div class="media-player__bar"></div>
+            <span class="media-player__time">00:15/01:00</span>
+        </div>
+      `;
+      gsap.to(playerContent, {opacity: 1, duration: 0.22, delay: 0.10});
+    }
+
+    // State control
+    let inArea = false;
+
+    area.addEventListener('mouseenter', () => {
+      inArea = true;
+      showPlayer();
+    });
+    area.addEventListener('mouseleave', () => {
+      inArea = false;
+      setDefaultBintik();
+    });
+
+    // Also reset state on first load
+    setDefaultBintik();
+
+    // (Optional) feedback: on click, toggle 'play/pause' style
+    playerContent.addEventListener('click', (e) => {
+      const btn = playerContent.querySelector('.media-player__play');
+      if (!btn) return;
+      // toggle play icon
+      if(btn.dataset.state !== "pause") {
+        btn.innerHTML = '<svg width="22" height="22" viewBox="0 0 22 22"><rect x="4" y="4" width="5" height="14" fill="#FF5555"/><rect x="13" y="4" width="5" height="14" fill="#FF5555"/></svg>';
+        btn.dataset.state = "pause";
+      } else {
+        btn.innerHTML = '<svg width="22" height="22" viewBox="0 0 22 22"><polygon points="3,3 19,11 3,19" fill="#FF5555"/></svg>';
+        btn.dataset.state = "";
+      }
+      e.preventDefault();
+      e.stopPropagation();
+    });
+    </script>
+</body>
+</html>

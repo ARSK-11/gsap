@@ -1,0 +1,15 @@
+                    <button class="media-player__play" aria-label="Play">
+                        <svg width="22" height="22" viewBox="0 0 22 22">
+                            <polygon points="3,3 19,11 3,19" fill="#FF5555"/>
+                        </svg>
+                    </button>
+                    <div class="media-player__bar"></div>
+                    <span class="media-player__time">00:15/01:00</span>
+
+
+                        <div class="follower">
+        <div class="follower__bintik"></div>
+        <span class="follower__content">
+            <!-- Media player will be injected here -->
+        </span>
+    </div>
